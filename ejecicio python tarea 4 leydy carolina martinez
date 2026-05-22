@@ -1,0 +1,64 @@
+# leydy carolina martinez gomez.problema #3
+"""Calcula el salario bruto y neto de los empleados."""
+
+from typing import Dict, List
+
+TASA_DESCUENTO = 0.15
+EMPLEADOS: List[Dict[str, object]] = [
+    {"nombre": "Ana García", "horas": 160, "tarifa": 15.5},
+    {"nombre": "Luis Pérez", "horas": "150", "tarifa": 18.0},
+    {"nombre": "Marta López", "horas": 165, "tarifa": 12.0},
+    {"nombre": "Carlos Ruiz", "horas": "ciento cincuenta", "tarifa": 20.0},
+]
+
+
+def calcular_salario_bruto(horas_trabajadas: float, tarifa_hora: float) -> float:
+    """Devuelve el salario bruto a partir de horas trabajadas y tarifa por hora."""
+    return horas_trabajadas * tarifa_hora
+
+
+def calcular_salario_neto(salario_bruto: float) -> float:
+    """Devuelve el salario neto después de aplicar el descuento."""
+    descuento = salario_bruto * TASA_DESCUENTO
+    return salario_bruto - descuento
+
+
+def convertir_a_numero(valor: object) -> float:
+    """Convierte el valor a float o lanza ValueError si no es convertible."""
+    if isinstance(valor, (int, float)):
+        return float(valor)
+    if isinstance(valor, str):
+        return float(valor.strip())
+    raise ValueError("El valor debe ser numérico")
+
+
+def imprimir_informe_empleados(empleados: List[Dict[str, object]]) -> None:
+    """Imprime el informe con salario bruto y neto para cada empleado.
+
+    Si un empleado contiene datos inválidos, muestra un mensaje de error y continúa con el siguiente.
+    """
+    for empleado in empleados:
+        try:
+            nombre = empleado["nombre"]
+            horas = convertir_a_numero(empleado["horas"])
+            tarifa = convertir_a_numero(empleado["tarifa"])
+
+            salario_bruto = calcular_salario_bruto(horas, tarifa)
+            salario_neto = calcular_salario_neto(salario_bruto)
+
+            print(
+                f"Informe de {nombre}: "
+                f"Salario Bruto: ${salario_bruto:.2f}, "
+                f"Salario Neto: ${salario_neto:.2f}"
+            )
+        except KeyError as error:
+            campo = error.args[0]
+            print(f"Error: falta el campo '{campo}' para el empleado {empleado}.")
+        except ValueError as error:
+            print(f"Error: datos inválidos para el empleado {empleado.get('nombre', '<sin nombre>')}: {error}")
+        except TypeError as error:
+            print(f"Error: tipo de dato incorrecto para el empleado {empleado.get('nombre', '<sin nombre>')}: {error}")
+
+
+if __name__ == "__main__":
+    imprimir_informe_empleados(EMPLEADOS)
